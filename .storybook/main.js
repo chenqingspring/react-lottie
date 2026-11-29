@@ -2,6 +2,10 @@
 // component helpers (lottie-control etc.) are not picked up as stories.
 export default {
   stories: ['../src/stories/**/*.stories.js'],
+  // Copied verbatim into the build root. `preview-head.html` and
+  // `manager-head.html` point at favicon.svg with a relative href, so it has to
+  // sit next to index.html/iframe.html rather than under a nested path.
+  staticDirs: ['../public'],
   framework: {
     name: '@storybook/react-vite',
     options: {},

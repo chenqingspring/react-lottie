@@ -3,6 +3,7 @@ babel.config.json
 eslint.config.mjs
 .storybook
 .scripts
+public
 .github
 .idea
 .relay
