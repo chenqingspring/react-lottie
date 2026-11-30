@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.5.3](https://github.com/chenqingspring/react-lottie/compare/v2.5.2...v2.5.3) (2026-11-30)
+
+### Bug Fixes
+
+* re-register `eventListeners` when the prop changes on a mounted component, so a callback that closes over new state, or a listener added or removed after mount, takes effect on the running animation (the animation used to keep the callbacks from `componentDidMount` until it was reloaded by a data, `path` or renderer change)
+
+### Documentation
+
+* document updating `eventListeners` after mount, and that callback identity decides whether a listener is re-bound
+* Storybook demo `lottie-event-listeners` with a live `complete` log, a label switch and a replay button
+
 ## [2.5.2](https://github.com/chenqingspring/react-lottie/compare/v2.5.1...v2.5.2) (2026-11-13)
 
 ### Bug Fixes
