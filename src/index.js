@@ -28,6 +28,24 @@ const rendererSettingsAreEqual = (a, b) => {
    so compare the value it actually ends up with. */
 const rendererOf = options => (options && options.renderer ? options.renderer : 'svg');
 
+/* `eventListeners` is a prop, so a callback that closes over new state or a
+   listener added/removed after mount has to reach the animation. Callbacks have
+   no value equality, so compare the event name and the callback identity;
+   non-arrays mean "no listeners", the same rule registerEvents() uses. */
+const eventListenersAreEqual = (a, b) => {
+  if (a === b) return true;
+  const previous = Array.isArray(a) ? a : [];
+  const next = Array.isArray(b) ? b : [];
+  if (previous.length !== next.length) return false;
+  return previous.every((listener, index) => {
+    const other = next[index];
+    if (listener === other) return true;
+    if (!listener || !other) return false;
+    return listener.eventName === other.eventName
+      && listener.callback === other.callback;
+  });
+};
+
 /* lottie-web normalises `loop` in setParams(): absent, empty, `null` and `true`
    all mean "loop forever", `false` means "play once", and anything else is a
    repeat count. `AnimationItem#setLoop()` stores its argument as-is, so
@@ -194,6 +212,14 @@ export default class Lottie extends React.Component {
        element means the animation has to be bound to the new node. */
     const containerChanged = prevProps.as !== this.props.as;
 
+    /* A reload re-registers the listeners below; without a reload the running
+       animation would keep the callbacks from mount, so a handler that closes
+       over new state or a listener added later would never take effect. */
+    const eventListenersChanged = !eventListenersAreEqual(
+      prevProps.eventListeners,
+      this.props.eventListeners,
+    );
+
     if (
       dataChanged
       || pathChanged
@@ -245,6 +271,9 @@ export default class Lottie extends React.Component {
         if (Number.isFinite(currentFrame)) this.anim.goToAndStop(currentFrame, true);
         if (!wasPaused) this.anim.play();
       }
+    } else if (eventListenersChanged) {
+      this.deRegisterEvents(prevProps.eventListeners);
+      this.registerEvents(this.props.eventListeners);
     }
 
     /* Only drive playback when a playback prop asks for it. Re-rendering used
@@ -424,9 +453,8 @@ export default class Lottie extends React.Component {
     const onClickHandler = isClickToPauseDisabled ? () => null : this.handleClickToPause;
 
     return (
-      // Click-to-pause is intentional and role="button" is set; keyboard control
-      // is not part of the API yet.
-      // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+      // Click-to-pause is intentional and role="button" is set by default;
+      // keyboard control is not part of the API yet.
       <Container
         ref={(c) => {
           this.el = c;

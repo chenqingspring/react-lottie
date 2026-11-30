@@ -1020,6 +1020,13 @@ eventListeners=[
 ]
 ```
 
+Changing the array after mount re-registers the listeners on the running
+animation, so a callback that closes over new state is called with that state
+and a listener added or removed later takes effect immediately. The comparison
+uses callback identity: an inline arrow function is a new function on every
+render and re-binds each time, so wrap it in `useCallback` or hoist it when the
+event fires often (e.g. `enterFrame`).
+
 **isClickToPauseDisabled** *optional* [default: `false`]
 
 When this prop is left unspecified or is set to `false`, animations are paused

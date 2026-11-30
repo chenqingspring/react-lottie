@@ -719,6 +719,73 @@ describe('react-lottie', () => {
     });
   });
 
+  describe('eventListeners updates', () => {
+    /* `eventListeners` is a normal prop; a callback that closes over new state,
+       or a listener added/removed after mount, has to reach the running
+       animation instead of staying at whatever was passed to componentDidMount. */
+    it('registers the listener passed after mount instead of keeping the old one', () => {
+      const first = sinon.stub();
+      const second = sinon.stub();
+      const component = mount(
+        <ReactLottie
+          options={defaultOptions}
+          eventListeners={[{ eventName: 'complete', callback: first }]}
+        />
+      );
+
+      component.setProps({
+        eventListeners: [{ eventName: 'complete', callback: second }],
+      });
+
+      component.instance().anim.trigger('complete');
+      expect(first.callCount).to.equal(0);
+      expect(second.callCount).to.equal(1);
+
+      component.unmount();
+    });
+
+    it('stops listening when the list becomes empty', () => {
+      const callback = sinon.stub();
+      const component = mount(
+        <ReactLottie
+          options={defaultOptions}
+          eventListeners={[{ eventName: 'complete', callback }]}
+        />
+      );
+
+      component.setProps({ eventListeners: [] });
+
+      component.instance().anim.trigger('complete');
+      expect(callback.callCount).to.equal(0);
+
+      component.unmount();
+    });
+
+    it('does not re-register when the same callbacks are re-created', () => {
+      const callback = sinon.stub();
+      const component = mount(
+        <ReactLottie
+          options={defaultOptions}
+          eventListeners={[{ eventName: 'complete', callback }]}
+        />
+      );
+      const animation = component.instance().anim;
+      const add = sinon.spy(animation, 'addEventListener');
+      const remove = sinon.spy(animation, 'removeEventListener');
+
+      component.setProps({
+        eventListeners: [{ eventName: 'complete', callback }],
+      });
+
+      expect(add.callCount).to.equal(0);
+      expect(remove.callCount).to.equal(0);
+
+      add.restore();
+      remove.restore();
+      component.unmount();
+    });
+  });
+
   describe('hover playback', () => {
     const hoverOptions = {
       ...defaultOptions,
