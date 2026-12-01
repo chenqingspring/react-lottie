@@ -53,7 +53,13 @@
   },
   "overrides": {
     "cheerio": "1.0.0-rc.12",
-    "minimatch@^10.2.2": "11.0.4"
+    "minimatch@^10.2.2": "11.0.4",
+    "mocha": {
+      "glob": "14.0.6"
+    },
+    "@joshwooding/vite-plugin-react-docgen-typescript": {
+      "glob": "14.0.6"
+    }
   },
   "dependencies": {
     "lottie-web": "^5.12.2",
