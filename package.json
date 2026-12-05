@@ -53,6 +53,9 @@
   },
   "overrides": {
     "cheerio": "1.0.0-rc.12",
+    "@babel/cli": {
+      "glob": "14.0.6"
+    },
     "minimatch@^10.2.2": "11.0.10",
     "mocha": {
       "glob": "14.0.6"
