@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.5.4](https://github.com/chenqingspring/react-lottie/compare/v2.5.3...v2.5.4) (2026-12-08)
+
+### Bug Fixes
+
+* apply a `segments` change while the animation is held: with `isPaused` or `isStopped` set the new range used to be ignored, so the animation kept the old range until it was reloaded. The playhead now moves to the new `fromFrame` and stays held
+* restore the whole timeline when `segments` is removed; the old range used to stay active for the rest of the animation's life
+
+### Documentation
+
+* document changing `segments` while paused or stopped, and dropping the prop to get the whole timeline back
+* Storybook demo `with-segments` gains a pause toggle, preset ranges and a whole-timeline reset
+
 ## [2.5.3](https://github.com/chenqingspring/react-lottie/compare/v2.5.2...v2.5.3) (2026-11-30)
 
 ### Bug Fixes
