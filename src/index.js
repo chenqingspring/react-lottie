@@ -281,9 +281,27 @@ export default class Lottie extends React.Component {
        created with `autoplay: false` and restarted one the caller had paused
        (#32, #43, #58). A newly loaded animation is left to its own `autoplay`
        setting unless one of the playback props overrides it below. */
+    const segmentsChanged = !segmentsAreEqual(prevProps.segments, this.props.segments);
     const playbackChanged = prevProps.isStopped !== this.props.isStopped
       || prevProps.isPaused !== this.props.isPaused
-      || !segmentsAreEqual(prevProps.segments, this.props.segments);
+      || segmentsChanged;
+
+    /* A held animation (`isPaused` or `isStopped`) skipped a new range because
+       only the playback branch below applied `segments`, and dropping the prop
+       never gave the whole timeline back: the old range stayed active forever.
+       Apply the range the way mount does and let the held state be restored
+       right after, so the playhead moves to the new `fromFrame` and stays put. */
+    if (segmentsChanged) {
+      if (!this.props.segments) {
+        this.anim.resetSegments(true);
+      } else if (
+        Array.isArray(this.props.segments)
+        && this.props.segments.length === 2
+        && (this.props.isStopped || this.props.isPaused)
+      ) {
+        this.playSegments();
+      }
+    }
 
     if (this.props.isStopped) {
       this.stop();

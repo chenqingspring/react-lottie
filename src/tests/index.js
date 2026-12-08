@@ -717,6 +717,53 @@ describe('react-lottie', () => {
 
       component.unmount();
     });
+
+    it('applies a segments change while the animation is paused', () => {
+      const component = mount(
+        <ReactLottie options={defaultOptions} isPaused segments={[0, 30]} />
+      );
+      const animation = component.instance().anim;
+
+      component.setProps({ segments: [10, 20] });
+
+      expect(animation.firstFrame).to.equal(10);
+      expect(animation.totalFrames).to.equal(10);
+      /* lottie-web parks a forced segment just past its first frame. */
+      expect(animation.currentFrame).to.equal(0.001);
+      expect(animation.isPaused).to.equal(true);
+
+      component.unmount();
+    });
+
+    it('applies a segments change while the animation is stopped', () => {
+      const component = mount(
+        <ReactLottie options={defaultOptions} isStopped segments={[0, 30]} />
+      );
+      const animation = component.instance().anim;
+
+      component.setProps({ segments: [10, 20] });
+
+      expect(animation.firstFrame).to.equal(10);
+      expect(animation.totalFrames).to.equal(10);
+      expect(animation.currentFrame).to.equal(0);
+      expect(animation.isPaused).to.equal(true);
+
+      component.unmount();
+    });
+
+    it('restores the whole timeline when segments is removed', () => {
+      const component = mount(
+        <ReactLottie options={defaultOptions} segments={[10, 20]} />
+      );
+      const animation = component.instance().anim;
+
+      component.setProps({ segments: undefined });
+
+      expect(animation.firstFrame).to.equal(pinjump.ip);
+      expect(animation.totalFrames).to.equal(pinjump.op - pinjump.ip);
+
+      component.unmount();
+    });
   });
 
   describe('eventListeners updates', () => {

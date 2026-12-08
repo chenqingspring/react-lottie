@@ -746,6 +746,11 @@ new `fromFrame`, so a single state value is enough to switch ranges:
 <Lottie options={defaultOptions} segments={this.state.segment} />
 ```
 
+The new range applies while the animation is held as well: with `isPaused` or
+`isStopped` set, the playhead moves to the new `fromFrame` and stays there
+instead of keeping the old range. Removing `segments` gives the whole timeline
+back.
+
 A segment also has to be reachable with `loop`/`autoplay` as usual: with
 `loop: false` and `autoplay: false` the range only plays once you flip
 `isStopped` or pass a new `segments` value.
@@ -1004,7 +1009,9 @@ boundaries (issue #71).
 `[fromFrame, toFrame]` to play only part of the animation, e.g. `[45, 90]`.
 The range is applied as soon as the prop is set and re-applied whenever it
 changes, so a new value starts playing that segment immediately even while the
-animation is running. See [Play a segment](#play-a-segment).
+animation is running; a paused or stopped animation moves to the new
+`fromFrame` and stays held, and removing the prop restores the whole timeline.
+See [Play a segment](#play-a-segment).
 
 **eventListeners** *optional* [default: `[]`]
 
