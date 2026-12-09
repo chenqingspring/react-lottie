@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.5.5](https://github.com/chenqingspring/react-lottie/compare/v2.5.4...v2.5.5) (2026-12-09)
+
+### Bug Fixes
+
+* honour `direction` and a negative `speed` on an animation created with a `segments` prop: mount applied both before lottie-web's `adjustSegment()` rewrote them to match the order of the range, so the animation silently played forward at normal speed while a mounted component honoured the same props
+* keep a reversed `segments` range (`[90, 45]`) playing backwards across re-renders; the documented direction default (1) used to be re-applied on every render and flipped the range forward
+
+### Documentation
+
+* document reversed ranges, and that an explicit `direction` overrides the order of the range
+* Storybook demo `with-segments` gains a direction control (auto / forward / backward), a reversed-range preset and a negative speed range
+
 ## [2.5.4](https://github.com/chenqingspring/react-lottie/compare/v2.5.3...v2.5.4) (2026-12-08)
 
 ### Bug Fixes
