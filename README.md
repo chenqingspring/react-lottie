@@ -751,6 +751,11 @@ The new range applies while the animation is held as well: with `isPaused` or
 instead of keeping the old range. Removing `segments` gives the whole timeline
 back.
 
+A reversed range plays backwards: `segments={[90, 45]}` starts at frame 90 and
+runs down to 45. An explicit `direction` wins over the order of the range, and a
+negative `speed` keeps working inside a segment — both on mount and when the
+prop changes later.
+
 A segment also has to be reachable with `loop`/`autoplay` as usual: with
 `loop: false` and `autoplay: false` the range only plays once you flip
 `isStopped` or pass a new `segments` value.
@@ -995,7 +1000,10 @@ values play in reverse at that rate.
 **direction** *optional* [default: `1`]
 
 `1` plays forward, `-1` plays backward. Changing it keeps the current frame,
-which is what you want for hover-in / hover-out effects.
+which is what you want for hover-in / hover-out effects. Inside a `segments`
+range the order of the range decides the direction unless `direction` is set:
+`segments={[90, 45]}` plays backwards, and an explicit `direction={-1}` plays
+any range backwards.
 
 **isSubframe** *optional* [default: `true`]
 

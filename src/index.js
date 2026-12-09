@@ -160,8 +160,6 @@ export default class Lottie extends React.Component {
 
     this.anim = lottie.loadAnimation(this.options);
     this.registerEvents(eventListeners);
-    this.setSpeed();
-    this.setDirection();
     this.setSubframe();
 
     /* Apply a segment passed on mount. The component otherwise only reacts to
@@ -174,6 +172,14 @@ export default class Lottie extends React.Component {
         this.pause();
       }
     }
+
+    /* Speed and direction go after the segment: `playSegments()` ends up in
+       lottie-web's `adjustSegment()`, which rewrites both to match the order
+       of the range. Applying them first (as mount used to) silently dropped a
+       negative `speed` or `direction`, while the same props applied to a
+       mounted component were honoured. */
+    this.setSpeed();
+    this.setDirection();
 
     /* Apply the initial playback props, which are otherwise only read on update */
     if (this.props.isStopped) {
@@ -344,8 +350,22 @@ export default class Lottie extends React.Component {
     this.anim.setLoop(loop);
   }
 
+  /* lottie-web's `playSegments()` calls `adjustSegment()`, which rewrites the
+     direction to match the order of the range: a reversed range ([90, 45])
+     plays backwards. Falling back to the documented default (1) after that
+     would force every reversed range forward on the next render, so keep the
+     range's own direction when the prop is absent. An explicit `direction`
+     always wins. */
   setDirection() {
-    this.anim.setDirection(this.props.direction);
+    const { direction, segments } = this.props;
+    if (direction != null) {
+      this.anim.setDirection(direction);
+      return;
+    }
+    const reversed = Array.isArray(segments)
+      && segments.length === 2
+      && segments[1] < segments[0];
+    this.anim.setDirection(reversed ? -1 : 1);
   }
 
   /* `isSubframe` mirrors lottie-web's setSubframe(): with it enabled (the

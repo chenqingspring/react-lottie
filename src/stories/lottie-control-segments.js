@@ -12,7 +12,8 @@ export default class LottieControlSegment extends React.Component {
       isStopped: false,
       isPaused: false,
       speed: 1,
-      direction: 1,
+      /* `undefined` leaves the direction to the order of the segment range. */
+      direction: undefined,
       isDataA: true,
       segment: [0, 50],
     };
@@ -34,6 +35,12 @@ export default class LottieControlSegment extends React.Component {
     this.setState(state => ({ isPaused: !state.isPaused }));
   }
 
+  toggleDirection = () => {
+    this.setState(state => ({
+      direction: state.direction === undefined ? 1 : (state.direction === 1 ? -1 : undefined),
+    }));
+  }
+
   render() {
     const centerStyle = {
       display: 'block',
@@ -50,6 +57,12 @@ export default class LottieControlSegment extends React.Component {
     } = this.state;
     const startFrame = segment ? segment[0] : '';
     const endFrame = segment ? segment[1] : '';
+    const directionLabel = direction === undefined
+      ? 'auto (range order)'
+      : (direction === 1 ? 'forward' : 'backward');
+    const directionButton = direction === undefined
+      ? 'Force forward'
+      : (direction === 1 ? 'Force backward' : 'Back to auto');
     const defaultOptions = { animationData: (isDataA ? animationDataA : animationDataB) };
 
     return (<div>
@@ -67,9 +80,17 @@ export default class LottieControlSegment extends React.Component {
       <p style={centerStyle}>Speed: x{speed}</p>
       <input
         style={centerStyle}
-        type="range" value={speed} min="0" max="3" step="0.5"
+        type="range" value={speed} min="-1" max="3" step="0.5"
         onChange={e => this.setState({ speed: e.currentTarget.value })}
       />
+      <p style={centerStyle}>
+        Direction: {directionLabel}
+      </p>
+      <div style={centerStyle}>
+        <button type="button" onClick={this.toggleDirection}>
+          {directionButton}
+        </button>
+      </div>
       <p style={centerStyle}>
         Segment range: {segment ? `[${startFrame}, ${endFrame}]` : 'whole timeline'}
       </p>
@@ -92,6 +113,9 @@ export default class LottieControlSegment extends React.Component {
         </button>
         <button type="button" onClick={() => this.setSegment([45, 90])}>
           Range [45, 90]
+        </button>
+        <button type="button" onClick={() => this.setSegment([90, 45])}>
+          Reversed [90, 45]
         </button>
         <button type="button" onClick={() => this.setSegment(undefined)}>
           Whole timeline

@@ -751,6 +751,64 @@ describe('react-lottie', () => {
       component.unmount();
     });
 
+    it('honours direction and a negative speed on a mount-time segment', () => {
+      const reversed = mount(
+        <ReactLottie options={defaultOptions} direction={-1} segments={[10, 30]} />
+      );
+      expect(reversed.instance().anim.playDirection).to.equal(-1);
+      reversed.unmount();
+
+      const backwards = mount(
+        <ReactLottie options={defaultOptions} speed={-1} segments={[10, 30]} />
+      );
+      expect(backwards.instance().anim.playSpeed).to.equal(-1);
+      expect(backwards.instance().anim.frameModifier).to.be.below(0);
+      backwards.unmount();
+    });
+
+    it('applies an explicit direction to a segment changed after mount', () => {
+      const component = mount(
+        <ReactLottie options={defaultOptions} direction={-1} />
+      );
+      const animation = component.instance().anim;
+
+      component.setProps({ segments: [10, 30] });
+
+      expect(animation.playDirection).to.equal(-1);
+
+      component.unmount();
+    });
+
+    it('plays a reversed range backwards and keeps it across re-renders', () => {
+      const component = mount(
+        <ReactLottie options={defaultOptions} segments={[30, 10]} />
+      );
+      const animation = component.instance().anim;
+
+      expect(animation.playDirection).to.equal(-1);
+      expect(animation.firstFrame).to.equal(10);
+      expect(animation.totalFrames).to.equal(20);
+
+      /* A re-render used to fall back to the documented default (1), which
+         flipped the reversed range forward even though the prop never changed. */
+      component.setProps({ title: 'unrelated' });
+
+      expect(animation.playDirection).to.equal(-1);
+
+      component.unmount();
+    });
+
+    it('lets an explicit direction override the order of the range', () => {
+      const component = mount(<ReactLottie options={defaultOptions} />);
+      const animation = component.instance().anim;
+
+      component.setProps({ segments: [30, 10], direction: 1 });
+
+      expect(animation.playDirection).to.equal(1);
+
+      component.unmount();
+    });
+
     it('restores the whole timeline when segments is removed', () => {
       const component = mount(
         <ReactLottie options={defaultOptions} segments={[10, 20]} />
