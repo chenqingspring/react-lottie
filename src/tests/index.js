@@ -966,6 +966,156 @@ describe('react-lottie', () => {
     });
   });
 
+  describe('remote animation loading', () => {
+    /* lottie-web fetches `options.path` after mount. The fake XHR hands the
+       JSON over on a later tick, like a real request, so the component has to
+       survive the gap between mount and the data arriving. */
+    const stubRemoteXHR = (animationData = pinjump) => {
+      const OriginalXMLHttpRequest = global.XMLHttpRequest;
+      global.XMLHttpRequest = class {
+        constructor() {
+          this.readyState = 0;
+          this.status = 0;
+        }
+
+        open() {}
+
+        getResponseHeader() {
+          return 'application/json';
+        }
+
+        send() {
+          setTimeout(() => {
+            this.readyState = 4;
+            this.status = 200;
+            this.response = JSON.parse(JSON.stringify(animationData));
+            if (this.onreadystatechange) this.onreadystatechange();
+          }, 5);
+        }
+      };
+      return () => {
+        global.XMLHttpRequest = OriginalXMLHttpRequest;
+      };
+    };
+
+    const tick = ms => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+    const waitForLoad = async (animation) => {
+      for (let attempt = 0; attempt < 200; attempt += 1) {
+        if (animation.isLoaded) return;
+        await tick(5);
+      }
+      throw new Error('the remote animation never loaded');
+    };
+
+    it('keeps a mount-time isPaused after the remote data arrives', async () => {
+      const restore = stubRemoteXHR();
+      const component = mount(
+        <ReactLottie
+          options={{ loop: true, autoplay: true, path: 'paused.json' }}
+          isPaused
+        />
+      );
+      try {
+        const animation = component.instance().anim;
+        await waitForLoad(animation);
+        await tick(10);
+
+        expect(animation.isPaused).to.equal(true);
+        expect(animation.currentFrame).to.equal(0);
+      } finally {
+        component.unmount();
+        restore();
+      }
+    });
+
+    it('keeps a mount-time isStopped after the remote data arrives', async () => {
+      const restore = stubRemoteXHR();
+      const component = mount(
+        <ReactLottie
+          options={{ loop: true, autoplay: true, path: 'stopped.json' }}
+          isStopped
+        />
+      );
+      try {
+        const animation = component.instance().anim;
+        await waitForLoad(animation);
+        await tick(10);
+
+        expect(animation.isPaused).to.equal(true);
+        expect(animation.currentFrame).to.equal(0);
+      } finally {
+        component.unmount();
+        restore();
+      }
+    });
+
+    it('applies a mount-time segment after the remote data arrives', async () => {
+      const restore = stubRemoteXHR();
+      const component = mount(
+        <ReactLottie
+          options={{ loop: true, autoplay: true, path: 'segment.json' }}
+          isPaused
+          segments={[10, 30]}
+        />
+      );
+      try {
+        const animation = component.instance().anim;
+        await waitForLoad(animation);
+        await tick(10);
+
+        expect(animation.firstFrame).to.equal(10);
+        expect(animation.totalFrames).to.equal(20);
+        expect(animation.isPaused).to.equal(true);
+      } finally {
+        component.unmount();
+        restore();
+      }
+    });
+
+    it('still plays a remote animation when nothing holds it', async () => {
+      const restore = stubRemoteXHR();
+      const component = mount(
+        <ReactLottie options={{ loop: true, autoplay: true, path: 'playing.json' }} />
+      );
+      try {
+        const animation = component.instance().anim;
+        await waitForLoad(animation);
+        await tick(10);
+
+        expect(animation.isPaused).to.equal(false);
+      } finally {
+        component.unmount();
+        restore();
+      }
+    });
+
+    it('keeps the segment when the remote path changes', async () => {
+      const restore = stubRemoteXHR();
+      const component = mount(
+        <ReactLottie
+          options={{ loop: true, autoplay: true, path: 'first.json' }}
+          segments={[10, 30]}
+        />
+      );
+      try {
+        await waitForLoad(component.instance().anim);
+        await tick(10);
+
+        component.setProps({ options: { loop: true, autoplay: true, path: 'second.json' } });
+        const reloaded = component.instance().anim;
+        await waitForLoad(reloaded);
+        await tick(10);
+
+        expect(reloaded.firstFrame).to.equal(10);
+        expect(reloaded.totalFrames).to.equal(20);
+      } finally {
+        component.unmount();
+        restore();
+      }
+    });
+  });
+
   describe('lazy loading (#137)', () => {
     it('mounts and unmounts when eventListeners is null', () => {
       const component = mount(

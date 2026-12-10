@@ -162,31 +162,8 @@ export default class Lottie extends React.Component {
     this.registerEvents(eventListeners);
     this.setSubframe();
 
-    /* Apply a segment passed on mount. The component otherwise only reacts to
-       `segments` changes, so the animation used to play the whole timeline
-       until the prop was updated. */
-    if (this.props.segments && this.props.segments.length === 2) {
-      const wasPaused = this.anim.isPaused;
-      this.playSegments();
-      if (wasPaused) {
-        this.pause();
-      }
-    }
-
-    /* Speed and direction go after the segment: `playSegments()` ends up in
-       lottie-web's `adjustSegment()`, which rewrites both to match the order
-       of the range. Applying them first (as mount used to) silently dropped a
-       negative `speed` or `direction`, while the same props applied to a
-       mounted component were honoured. */
-    this.setSpeed();
-    this.setDirection();
-
-    /* Apply the initial playback props, which are otherwise only read on update */
-    if (this.props.isStopped) {
-      this.stop();
-    } else if (this.props.isPaused) {
-      this.pause();
-    }
+    this.applyPlaybackState();
+    this.deferPlaybackStateUntilLoaded();
   }
 
   componentDidUpdate(prevProps) {
@@ -243,6 +220,9 @@ export default class Lottie extends React.Component {
       const reloadInPlace = !dataChanged && !pathChanged;
 
       this.deRegisterEvents(prevProps.eventListeners);
+      if (this.anim && typeof this.anim.removeEventListener === 'function') {
+        this.anim.removeEventListener('DOMLoaded', this.handleAnimationLoaded);
+      }
       this.destroy();
 
       this.animationData = this.props.options.animationData;
@@ -276,6 +256,10 @@ export default class Lottie extends React.Component {
         if (this.props.segments) this.anim.playSegments(this.props.segments, true);
         if (Number.isFinite(currentFrame)) this.anim.goToAndStop(currentFrame, true);
         if (!wasPaused) this.anim.play();
+      } else {
+        /* A new remote path is still being fetched; the reload above applied
+           the range and hold to an empty handle. Re-apply them on load. */
+        this.deferPlaybackStateUntilLoaded();
       }
     } else if (eventListenersChanged) {
       this.deRegisterEvents(prevProps.eventListeners);
@@ -328,11 +312,67 @@ export default class Lottie extends React.Component {
   }
 
   componentWillUnmount() {
+    /* A remote animation can still be in flight; its DOMLoaded listener must
+       not run against a torn-down instance. */
+    if (this.anim && typeof this.anim.removeEventListener === 'function') {
+      this.anim.removeEventListener('DOMLoaded', this.handleAnimationLoaded);
+    }
     this.deRegisterEvents(this.props.eventListeners);
     this.destroy();
     /* A failed loadAnimation (e.g. invalid animationData) leaves no options. */
     if (this.options) this.options.animationData = null;
     this.anim = null;
+  }
+
+  /* Apply the mount-time range and playback props. Called once the animation
+     exists and again when a remote animation finishes loading, because
+     lottie-web resets the frame range in `configAnimation()` and starts
+     playback in `checkLoaded()` when `autoplay` is set. */
+  applyPlaybackState() {
+    /* Apply a segment passed on mount. The component otherwise only reacts to
+       `segments` changes, so the animation used to play the whole timeline
+       until the prop was updated. */
+    if (this.props.segments && this.props.segments.length === 2) {
+      const wasPaused = this.anim.isPaused;
+      this.playSegments();
+      if (wasPaused) {
+        this.pause();
+      }
+    }
+
+    /* Speed and direction go after the segment: `playSegments()` ends up in
+       lottie-web's `adjustSegment()`, which rewrites both to match the order
+       of the range. Applying them first (as mount used to) silently dropped a
+       negative `speed` or `direction`, while the same props applied to a
+       mounted component were honoured. */
+    this.setSpeed();
+    this.setDirection();
+
+    /* Apply the initial playback props, which are otherwise only read on update */
+    if (this.props.isStopped) {
+      this.stop();
+    } else if (this.props.isPaused) {
+      this.pause();
+    }
+  }
+
+  /* `options.path` animations are fetched after componentDidMount() returns,
+     and an animation whose fonts load late finishes even later, so the data is
+     not in place when the props above are applied. lottie-web then replaces the
+     frame range in `configAnimation()` and starts playback when `autoplay` is
+     set, which silently discarded a mount-time `isPaused`/`isStopped` and
+     `segments`. Re-apply them once the animation reports it is ready; the
+     listener removes itself so later loads do not reset the playhead. */
+  deferPlaybackStateUntilLoaded() {
+    if (!this.anim || this.anim.isLoaded) return;
+    if (typeof this.anim.addEventListener !== 'function') return;
+    this.anim.addEventListener('DOMLoaded', this.handleAnimationLoaded);
+  }
+
+  handleAnimationLoaded = () => {
+    if (!this.anim) return;
+    this.anim.removeEventListener('DOMLoaded', this.handleAnimationLoaded);
+    this.applyPlaybackState();
   }
 
   setSpeed() {

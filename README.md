@@ -218,7 +218,10 @@ const defaultOptions = {
 
 `path` accepts an absolute URL, a site-root path or a relative path. lottie-web
 fetches it after mount (nothing is requested during server rendering), and
-changing `path` reloads the animation. Because lottie-web owns the request,
+changing `path` reloads the animation. Playback props such as `isPaused`,
+`isStopped`, `segments` and `speed` can be set on the first render: they are
+applied as soon as the file has loaded, even though the data arrives later.
+Because lottie-web owns the request,
 `colorFilters` is not applied — fetch the JSON yourself and pass the parsed
 object as `animationData` if you need to recolor it or send request headers:
 
