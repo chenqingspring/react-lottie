@@ -2,7 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-## [2.5.5](https://github.com/chenqingspring/react-lottie/compare/v2.5.4...v2.5.5) (2026-12-09)
+## [2.5.6](https://github.com/chenqingspring/react-lottie/compare/v2.5.5...v2.5.6) (2026-12-10)
+
+### Bug Fixes
+
+* apply mount-time playback props to animations loaded from `options.path`: lottie-web fetches the JSON after mount, then resets the frame range in `configAnimation()` and starts playing when `autoplay` is set, so an `isPaused`/`isStopped` and a `segments` range passed on the first render were silently discarded once the data arrived. They are now re-applied when the animation reports `DOMLoaded`
+* keep the `segments` range when a new `options.path` is loaded: the reload used to apply the range to the not-yet-loaded handle, so the new animation played the whole timeline
+
+### Documentation
+
+* document that playback props can be set before a `path` animation has loaded
+* Storybook demo `with-remote-path`: a `beating-heart.json` fetched from `public/`, held on mount, with a play/pause toggle and a segment preset
+
+
 
 ### Bug Fixes
 
