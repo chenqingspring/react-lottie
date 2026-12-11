@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.5.7](https://github.com/chenqingspring/react-lottie/compare/v2.5.6...v2.5.7) (2026-12-11)
+
+### Bug Fixes
+
+* hold a stopped reversed `segments` range on its `fromFrame`: `isStopped` calls lottie-web's `stop()`, which rewinds to range-relative frame 0, and for a reversed range (`[90, 45]`) that is the range's `toFrame` (45). `isPaused`, a held segment change and the docs all park the playhead on `fromFrame` (90), so the stopped state now matches, both on mount and when the range changes, including animations loaded from `options.path`
+
+### Documentation
+
+* document that `isStopped` resets to the first frame of the current segment, which is `fromFrame` for a reversed range
+* Storybook demo `with-segments` gains a Stop/Resume control so the stopped state, including a reversed range, can be exercised
+
 ## [2.5.6](https://github.com/chenqingspring/react-lottie/compare/v2.5.5...v2.5.6) (2026-12-10)
 
 ### Bug Fixes
