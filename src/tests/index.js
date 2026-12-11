@@ -798,6 +798,38 @@ describe('react-lottie', () => {
       component.unmount();
     });
 
+    it('keeps a stopped reversed range on its fromFrame', () => {
+      const component = mount(
+        <ReactLottie options={defaultOptions} isStopped segments={[30, 10]} />
+      );
+      const animation = component.instance().anim;
+
+      /* `currentFrame` is relative to `firstFrame`, so the range's start
+         (`fromFrame` = 30) is raw frame `totalFrames`. `stop()` used to rewind
+         to raw 0, which is the range's `toFrame`, while the documented contract
+         is that a held playhead sits on `fromFrame` like `isPaused` leaves it. */
+      expect(animation.firstFrame + animation.currentFrame).to.be.closeTo(30, 0.01);
+      expect(animation.isPaused).to.equal(true);
+
+      component.unmount();
+    });
+
+    it('keeps a reversed range on its fromFrame when it changes while stopped', () => {
+      const component = mount(
+        <ReactLottie options={defaultOptions} isStopped segments={[10, 30]} />
+      );
+      const animation = component.instance().anim;
+
+      component.setProps({ segments: [20, 5] });
+
+      expect(animation.firstFrame).to.equal(5);
+      expect(animation.totalFrames).to.equal(15);
+      expect(animation.firstFrame + animation.currentFrame).to.be.closeTo(20, 0.01);
+      expect(animation.isPaused).to.equal(true);
+
+      component.unmount();
+    });
+
     it('lets an explicit direction override the order of the range', () => {
       const component = mount(<ReactLottie options={defaultOptions} />);
       const animation = component.instance().anim;
@@ -1044,6 +1076,30 @@ describe('react-lottie', () => {
 
         expect(animation.isPaused).to.equal(true);
         expect(animation.currentFrame).to.equal(0);
+      } finally {
+        component.unmount();
+        restore();
+      }
+    });
+
+    it('keeps a stopped reversed range on its fromFrame after the remote data arrives', async () => {
+      const restore = stubRemoteXHR();
+      const component = mount(
+        <ReactLottie
+          options={{ loop: true, autoplay: true, path: 'reversed.json' }}
+          isStopped
+          segments={[20, 5]}
+        />
+      );
+      try {
+        const animation = component.instance().anim;
+        await waitForLoad(animation);
+        await tick(10);
+
+        expect(animation.firstFrame).to.equal(5);
+        expect(animation.totalFrames).to.equal(15);
+        expect(animation.firstFrame + animation.currentFrame).to.be.closeTo(20, 0.01);
+        expect(animation.isPaused).to.equal(true);
       } finally {
         component.unmount();
         restore();

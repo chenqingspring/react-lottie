@@ -755,9 +755,10 @@ instead of keeping the old range. Removing `segments` gives the whole timeline
 back.
 
 A reversed range plays backwards: `segments={[90, 45]}` starts at frame 90 and
-runs down to 45. An explicit `direction` wins over the order of the range, and a
-negative `speed` keeps working inside a segment — both on mount and when the
-prop changes later.
+runs down to 45. A held animation sits on that same `fromFrame` (90) whether it
+is paused or stopped. An explicit `direction` wins over the order of the range,
+and a negative `speed` keeps working inside a segment — both on mount and when
+the prop changes later.
 
 A segment also has to be reachable with `loop`/`autoplay` as usual: with
 `loop: false` and `autoplay: false` the range only plays once you flip
@@ -987,7 +988,9 @@ Margin of the container. Accepts any CSS `margin` value (`'20px'`,
 
 **isStopped** *optional* [default: `false`]
 
-Stops the animation and resets it to the first frame. Setting it back to `false`
+Stops the animation and resets it to the first frame of the current segment.
+For a reversed range that is `fromFrame` — the frame playback starts from — so
+it matches where `isPaused` leaves the playhead. Setting it back to `false`
 resumes playback. Unlike `isPaused`, this discards the current position.
 
 **isPaused** *optional* [default: `false`]

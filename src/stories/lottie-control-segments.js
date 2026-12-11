@@ -41,6 +41,10 @@ export default class LottieControlSegment extends React.Component {
     }));
   }
 
+  toggleStop = () => {
+    this.setState(state => ({ isStopped: !state.isStopped, isPaused: false }));
+  }
+
   render() {
     const centerStyle = {
       display: 'block',
@@ -107,6 +111,9 @@ export default class LottieControlSegment extends React.Component {
       <div style={centerStyle}>
         <button type="button" onClick={this.togglePause}>
           {isPaused ? 'Play' : 'Pause'}
+        </button>
+        <button type="button" onClick={this.toggleStop}>
+          {isStopped ? 'Resume' : 'Stop'}
         </button>
         <button type="button" onClick={() => this.setSegment([0, 30])}>
           Range [0, 30]

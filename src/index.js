@@ -451,6 +451,20 @@ export default class Lottie extends React.Component {
 
   stop() {
     this.anim.stop();
+
+    /* lottie-web's `stop()` rewinds to raw frame 0, which for a reversed range
+       is its `toFrame` (adjustSegment() makes `firstFrame` the smaller bound).
+       The documented contract is that a held playhead sits on `fromFrame` —
+       the frame playback would start from on resume — so park there. A
+       forward range already starts at raw 0 and is left untouched. */
+    const { segments } = this.props;
+    if (
+      Array.isArray(segments)
+      && segments.length === 2
+      && segments[1] < segments[0]
+    ) {
+      this.anim.goToAndStop(this.anim.totalFrames - 0.001, true);
+    }
   }
 
   pause() {
