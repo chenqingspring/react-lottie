@@ -298,7 +298,11 @@ export default class Lottie extends React.Component {
     } else if (this.props.isPaused) {
       this.pause();
     } else if (playbackChanged) {
-      if (this.props.segments) {
+      /* Only a new range needs `playSegments()`: `force` re-enters it at its
+         start. Replaying an unchanged range on every pause/resume rewound the
+         playhead to `fromFrame`, which threw away the frame the docs promise
+         `isPaused` keeps. */
+      if (this.props.segments && segmentsChanged) {
         this.playSegments();
       } else {
         this.play();

@@ -830,6 +830,74 @@ describe('react-lottie', () => {
       component.unmount();
     });
 
+    it('resumes a paused segment from the frame it was paused on', () => {
+      const component = mount(
+        <ReactLottie options={defaultOptions} segments={[10, 90]} />
+      );
+      const animation = component.instance().anim;
+
+      /* Raw frame 30 is absolute frame 40 inside [10, 90]. */
+      animation.goToAndStop(30, true);
+      component.setProps({ isPaused: true });
+      component.setProps({ isPaused: false });
+
+      /* `isPaused` promises to keep the frame; replaying an unchanged range
+         used to force it back to `fromFrame` (raw 0). */
+      expect(animation.currentFrame).to.equal(30);
+      expect(animation.firstFrame).to.equal(10);
+      expect(animation.isPaused).to.equal(false);
+
+      component.unmount();
+    });
+
+    it('resumes a paused reversed segment from the frame it was paused on', () => {
+      const component = mount(
+        <ReactLottie options={defaultOptions} segments={[90, 10]} />
+      );
+      const animation = component.instance().anim;
+
+      animation.goToAndStop(20, true);
+      component.setProps({ isPaused: true });
+      component.setProps({ isPaused: false });
+
+      expect(animation.currentFrame).to.equal(20);
+      expect(animation.playDirection).to.equal(-1);
+      expect(animation.isPaused).to.equal(false);
+
+      component.unmount();
+    });
+
+    it('resumes without a segment from the frame it was paused on', () => {
+      const component = mount(<ReactLottie options={defaultOptions} />);
+      const animation = component.instance().anim;
+
+      animation.goToAndStop(25, true);
+      component.setProps({ isPaused: true });
+      component.setProps({ isPaused: false });
+
+      expect(animation.currentFrame).to.equal(25);
+      expect(animation.isPaused).to.equal(false);
+
+      component.unmount();
+    });
+
+    it('still re-enters a segment that changes while the animation plays', () => {
+      const component = mount(
+        <ReactLottie options={defaultOptions} segments={[10, 90]} />
+      );
+      const animation = component.instance().anim;
+
+      animation.goToAndStop(20, true);
+      component.setProps({ segments: [40, 60] });
+
+      /* A new range has to start at its own `fromFrame`, unlike a resume. */
+      expect(animation.firstFrame).to.equal(40);
+      expect(animation.totalFrames).to.equal(20);
+      expect(animation.currentFrame).to.equal(0.001);
+
+      component.unmount();
+    });
+
     it('lets an explicit direction override the order of the range', () => {
       const component = mount(<ReactLottie options={defaultOptions} />);
       const animation = component.instance().anim;

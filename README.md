@@ -754,6 +754,10 @@ The new range applies while the animation is held as well: with `isPaused` or
 instead of keeping the old range. Removing `segments` gives the whole timeline
 back.
 
+Resuming from `isPaused` continues from the frame it was paused on; only a new
+`segments` value restarts the range at its `fromFrame`. `isStopped` still
+discards the position and resumes from `fromFrame`.
+
 A reversed range plays backwards: `segments={[90, 45]}` starts at frame 90 and
 runs down to 45. A held animation sits on that same `fromFrame` (90) whether it
 is paused or stopped. An explicit `direction` wins over the order of the range,

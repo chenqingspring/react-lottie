@@ -16,7 +16,29 @@ export default class LottieControlSegment extends React.Component {
       direction: undefined,
       isDataA: true,
       segment: [0, 50],
+      frame: 0,
     };
+    this.animRef = React.createRef();
+  }
+
+  /* Show the playhead so pause/resume is visible: `isPaused` keeps the frame,
+     a new range restarts at its `fromFrame`. Polled rather than driven by the
+     animation's `enterFrame` event: `isStopped` re-runs `stop()` on every
+     update, which emits `enterFrame`, so a listener that calls setState would
+     feed a render loop. */
+  componentDidMount() {
+    this.frameTimer = setInterval(this.readFrame, 150);
+  }
+
+  componentWillUnmount() {
+    clearInterval(this.frameTimer);
+  }
+
+  readFrame = () => {
+    const lottie = this.animRef.current;
+    if (!lottie || !lottie.anim) return;
+    const frame = Math.round(lottie.anim.firstFrame + lottie.anim.currentFrame);
+    this.setState(state => (state.frame === frame ? null : { frame }));
   }
 
   /* A range set while the animation is paused or stopped still takes effect:
@@ -58,6 +80,7 @@ export default class LottieControlSegment extends React.Component {
       speed,
       isDataA,
       segment,
+      frame,
     } = this.state;
     const startFrame = segment ? segment[0] : '';
     const endFrame = segment ? segment[1] : '';
@@ -71,6 +94,7 @@ export default class LottieControlSegment extends React.Component {
 
     return (<div>
       <Lottie
+        ref={this.animRef}
         options={defaultOptions}
         height={400}
         width={400}
@@ -81,6 +105,7 @@ export default class LottieControlSegment extends React.Component {
         direction={direction}
       />
 
+      <p style={centerStyle}>Frame: {frame}</p>
       <p style={centerStyle}>Speed: x{speed}</p>
       <input
         style={centerStyle}
