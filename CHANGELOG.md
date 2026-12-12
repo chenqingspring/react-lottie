@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.5.8](https://github.com/chenqingspring/react-lottie/compare/v2.5.7...v2.5.8) (2026-12-12)
+
+### Bug Fixes
+
+* keep the paused frame when `isPaused` resumes inside a `segments` range: every pause/resume replayed the range with `force`, and lottie-web's `adjustSegment()` moved the playhead back to `fromFrame`, so resuming jumped to the start of the range instead of continuing where it stopped as the `isPaused` docs promise. A plain resume now only calls `play()`; a changed `segments` value still restarts at the new `fromFrame`, and `isStopped` still discards the position
+
+### Documentation
+
+* document that resuming from `isPaused` keeps the paused frame inside a segment, and that only a new `segments` value restarts the range
+* Storybook demo `with-segments` shows the current frame so pause/resume and range changes are visible
+
 ## [2.5.7](https://github.com/chenqingspring/react-lottie/compare/v2.5.6...v2.5.7) (2026-12-11)
 
 ### Bug Fixes
