@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.5.9](https://github.com/chenqingspring/react-lottie/compare/v2.5.8...v2.5.9) (2026-12-13)
+
+### Bug Fixes
+
+* address composition frames with `goToAndStop()`/`goToAndPlay()` through a ref while a `segments` range is active: lottie-web stores the *raw* frame and draws `raw + firstFrame`, so inside `segments={[45, 90]}` a `goToAndStop(60, true)` landed on frame 105 instead of 60. The value is now shifted by the range start, so the ref API keeps using the same composition frames as the `segments` prop; without a range the value passes through unchanged, a time in seconds stays relative to the range start, and a marker name still reaches lottie-web to be resolved
+
+### Documentation
+
+* document that ref frame numbers are composition frames inside a segment, that a time in seconds is relative to the range start, and that a jump holds the frame until `play()`
+* Storybook demo `with-segments` gains a go-to-frame control that drives `goToAndStop()` through the ref
+
 ## [2.5.8](https://github.com/chenqingspring/react-lottie/compare/v2.5.7...v2.5.8) (2026-12-12)
 
 ### Bug Fixes
