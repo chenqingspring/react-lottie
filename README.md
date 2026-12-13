@@ -768,6 +768,10 @@ A segment also has to be reachable with `loop`/`autoplay` as usual: with
 `loop: false` and `autoplay: false` the range only plays once you flip
 `isStopped` or pass a new `segments` value.
 
+The imperative API keeps using composition frames too, so
+`goToAndStop(60, true)` through a ref still means frame 60 while a range is
+active (see [Imperative control](#imperative-control)).
+
 ### Play once or loop
 
 `loop` belongs inside `options` and defaults to `true`, like lottie-web, so an
@@ -944,6 +948,13 @@ const onScroll = (frame) => lottie.current.goToAndStop(frame, true);
 
 <Lottie ref={lottie} options={defaultOptions} />
 ```
+
+The frame numbers are composition frames, the same ones the `segments` prop
+uses: inside `segments={[10, 90]}` a `goToAndStop(45, true)` moves the playhead
+to frame 45, not to 45 frames counted from the start of the range. A value passed
+as a time in seconds (no `isFrame`) is a position along the active range
+instead. Both `goToAndStop` and `goToAndPlay` pause or start playback as their
+names say, so a jump through a ref holds the new frame until you call `play()`.
 
 ### props
 The `<Lottie />` Component supports the following props:

@@ -1447,7 +1447,83 @@ describe('react-lottie', () => {
         whole.unmount();
       });
 
-      it('delegates goToAndStop and goToAndPlay to lottie-web', () => {        const component = mount(<ReactLottie options={defaultOptions} />);
+      it('uses composition frames inside a segments range', () => {
+        const component = mount(
+          <ReactLottie options={defaultOptions} isPaused segments={[10, 90]} />
+        );
+        const animation = component.instance().anim;
+
+        /* lottie-web stores the raw frame and draws `raw + firstFrame`, so the
+           ref API used to land on 55 when asked for 45 inside [10, 90]. */
+        component.instance().goToAndStop(45, true);
+        expect(animation.firstFrame + animation.currentFrame).to.equal(45);
+
+        component.instance().goToAndStop(45.5, true);
+        expect(animation.firstFrame + animation.currentFrame).to.equal(45.5);
+        expect(animation.isPaused).to.equal(true);
+        component.unmount();
+      });
+
+      it('uses composition frames inside a reversed segments range', () => {
+        const component = mount(
+          <ReactLottie options={defaultOptions} isPaused segments={[90, 10]} />
+        );
+        const animation = component.instance().anim;
+
+        /* `adjustSegment()` makes `firstFrame` the smaller bound (10). */
+        component.instance().goToAndStop(50, true);
+        expect(animation.firstFrame + animation.currentFrame).to.equal(50);
+        component.unmount();
+      });
+
+      it('follows the range when a segments value changes', () => {
+        const component = mount(
+          <ReactLottie options={defaultOptions} isPaused segments={[10, 90]} />
+        );
+        const animation = component.instance().anim;
+
+        component.setProps({ segments: [40, 60] });
+        component.instance().goToAndStop(55, true);
+
+        expect(animation.firstFrame).to.equal(40);
+        expect(animation.firstFrame + animation.currentFrame).to.equal(55);
+        component.unmount();
+      });
+
+      it('keeps a time in seconds relative to the range start', () => {
+        const component = mount(
+          <ReactLottie options={defaultOptions} isPaused segments={[10, 90]} />
+        );
+        const animation = component.instance().anim;
+
+        /* Seconds are a position along the active range, so they are already
+           range-relative and must not be shifted by `firstFrame`. */
+        component.instance().goToAndStop(1);
+        expect(animation.currentFrame).to.be.closeTo(animation.frameModifier, 0.0001);
+        component.unmount();
+      });
+
+      it('leaves a marker name for lottie-web to resolve', () => {
+        const component = mount(
+          <ReactLottie options={defaultOptions} isPaused segments={[10, 90]} />
+        );
+        const animation = component.instance().anim;
+        const stop = sinon.stub(animation, 'goToAndStop');
+        const play = sinon.stub(animation, 'goToAndPlay');
+
+        component.instance().goToAndStop('marker-name', true);
+        expect(stop.calledOnceWith('marker-name', true)).to.equal(true);
+
+        component.instance().goToAndPlay('marker-name', true);
+        expect(play.calledOnceWith('marker-name', true)).to.equal(true);
+
+        stop.restore();
+        play.restore();
+        component.unmount();
+      });
+
+      it('delegates goToAndStop and goToAndPlay to lottie-web', () => {
+        const component = mount(<ReactLottie options={defaultOptions} />);
         const animation = component.instance().anim;
         const stop = sinon.stub(animation, 'goToAndStop');
         const play = sinon.stub(animation, 'goToAndPlay');

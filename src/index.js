@@ -437,14 +437,32 @@ export default class Lottie extends React.Component {
     this.anim.play();
   }
 
+  /* lottie-web addresses frames relative to the active segment: `goToAndStop()`
+     stores the *raw* frame and the renderer draws `raw + firstFrame`. Inside a
+     `segments` range `firstFrame` is the range's start, so the composition
+     frame the caller asked for came out shifted by that start (`[10, 90]` with
+     `goToAndStop(45, true)` drew frame 55). Subtract the range start so the ref
+     API keeps using the same composition frames as the `segments` prop; without
+     a range `firstFrame` is 0 and the value passes through unchanged.
+     A time in seconds is already relative to the range start, and a marker name
+     (or any non-numeric value) has to reach lottie-web untouched so that it can
+     resolve it, so only frame mode is translated. */
+  frameInRange(value, isFrame) {
+    if (!isFrame) return value;
+    const frame = Number(value);
+    const firstFrame = this.anim ? this.anim.firstFrame : 0;
+    if (!Number.isFinite(frame) || !firstFrame) return value;
+    return frame - firstFrame;
+  }
+
   /* Frame/marker control from a ref, e.g. to sync an animation to scroll.
      `isFrame` false treats the value as a time in seconds (issue #40). */
   goToAndStop(value, isFrame) {
-    this.anim.goToAndStop(value, isFrame);
+    this.anim.goToAndStop(this.frameInRange(value, isFrame), isFrame);
   }
 
   goToAndPlay(value, isFrame) {
-    this.anim.goToAndPlay(value, isFrame);
+    this.anim.goToAndPlay(this.frameInRange(value, isFrame), isFrame);
   }
 
   playSegments() {
