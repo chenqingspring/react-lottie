@@ -11,6 +11,34 @@ The security override in `package.json#overrides` is npm-specific, so do not add
 a `yarn.lock` (a Yarn 1 lockfile would silently re-resolve to the vulnerable
 `minimatch` 10.x line).
 
+## Dependency hygiene
+
+`npm audit` reads whatever registry your `.npmrc` points at. A mirror that does
+not implement the advisories API answers `NOT_IMPLEMENTED`, which turns a
+simple question into an error. Always audit through the script, which pins the
+public registry:
+
+```bash
+npm run audit
+```
+
+It treats the two dependency sets differently:
+
+- **Production dependencies** ship inside the tarball, so any advisory fails.
+  This runs in CI as the `dependency-audit` job.
+- **devDependencies** never reach a consumer's `node_modules`. Advisories there
+  are printed with the chain that causes them but do not fail the run. The
+  remaining ones all trace to `enzyme`, which has no drop-in replacement; they
+  clear when the test suite moves off it.
+
+A registry that cannot answer exits non-zero, so "could not check" never reads
+as "clean".
+
+When Dependabot opens a bump, rebase it on `master` before judging it: a branch
+that still carries a `yarn.lock` predates the npm-only lockfile policy above,
+and an advisory range can widen past the version the branch was opened for.
+Check the range in `npm run audit` output, not the version in the branch name.
+
 ## Before you release
 
 `npm test` exercises `src/`, but consumers load the packed tarball's

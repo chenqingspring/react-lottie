@@ -38,3 +38,15 @@ jobs:
         run: npm run prepublish
       - name: Smoke-test the packed tarball with the newest React 19
         run: npm run smoke:packed
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    # Reads package-lock.json only, so it does not need `npm ci` or a build.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: npm
+      - name: Fail on production dependency advisories
+        run: npm run audit
