@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.5.10](https://github.com/chenqingspring/react-lottie/compare/v2.5.9...v2.5.10) (2026-12-14)
+
+### CI
+
+* audit dependencies against the public registry on every push and pull request. `npm audit` reads the configured registry, and the npm mirror used here does not implement the advisories API, so an audit could not answer at all; `npm run audit` pins `registry.npmjs.org` and separates the two cases that matter for a published library: a production advisory fails the run, a devDependency advisory is printed with its version range and the chain that pulls it in but does not fail, because it never reaches a consumer's `node_modules`. A registry that cannot answer exits non-zero, so "could not check" never reads as "clean"
+
+### Documentation
+
+* document the audit script in CONTRIBUTING, including why the remaining devDependency advisories (all tracing to `enzyme`) are reported rather than gated, and why a Dependabot bump should be rebased on `master` and judged by the advisory range rather than the branch name
+
 ## [2.5.9](https://github.com/chenqingspring/react-lottie/compare/v2.5.8...v2.5.9) (2026-12-13)
 
 ### Bug Fixes
