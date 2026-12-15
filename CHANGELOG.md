@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.5.11](https://github.com/chenqingspring/react-lottie/compare/v2.5.10...v2.5.11) (2026-12-15)
+
+
+### Bug Fixes
+
+* keep a ref jump while `isStopped` is set across unrelated re-renders: every update re-ran `stop()`, which rewound the playhead to the first frame of the range and discarded a frame chosen with `goToAndStop()` through a ref even though the docs promise the jump holds until `play()`. `stop()` now runs only when `isStopped` becomes true, when the `segments` range changes, or when different animation data or a new `path` is loaded; an unrelated re-render and an in-place reload such as a `rendererSettings` change restore the frame and re-assert pause without moving the playhead ([1f7f21c](https://github.com/chenqingspring/react-lottie/commit/1f7f21c3a800269c2ba56464bbd96ab6154de4fc))
+
+### Documentation
+
+* document that a stopped ref jump survives unrelated re-renders and in-place reloads, that a new `animationData` or `path` resets it to the segment's first frame, and that `isStopped` still pauses a ref `play()`/`goToAndPlay()` on the next render
+
 ## [2.5.10](https://github.com/chenqingspring/react-lottie/compare/v2.5.9...v2.5.10) (2026-12-14)
 
 ### CI
