@@ -1044,6 +1044,108 @@ describe('react-lottie', () => {
       paused.unmount();
     });
 
+    it('keeps a ref jump while stopped across an unrelated re-render', () => {
+      const component = mount(
+        <ReactLottie options={hoverOptions} isStopped />
+      );
+      const animation = component.instance().anim;
+
+      /* A ref jump holds the frame until play(); re-running stop() on every
+         update rewound it to the first frame on the next parent render. */
+      component.instance().goToAndStop(12, true);
+      component.setProps({ title: 'unrelated' });
+
+      expect(animation.currentFrame).to.equal(12);
+      expect(animation.isPaused).to.equal(true);
+      component.unmount();
+    });
+
+    it('keeps a ref jump while stopped inside a segments range across re-renders', () => {
+      const component = mount(
+        <ReactLottie
+          options={hoverOptions}
+          isStopped
+          segments={[10, 90]}
+        />
+      );
+      const animation = component.instance().anim;
+
+      component.instance().goToAndStop(45, true);
+      component.setProps({ title: 'unrelated' });
+
+      expect(animation.firstFrame).to.equal(10);
+      expect(animation.firstFrame + animation.currentFrame).to.equal(45);
+      expect(animation.isPaused).to.equal(true);
+      component.unmount();
+    });
+
+    it('keeps a stopped ref jump on a reversed range across re-renders', () => {
+      const component = mount(
+        <ReactLottie
+          options={hoverOptions}
+          isStopped
+          segments={[90, 45]}
+        />
+      );
+      const animation = component.instance().anim;
+
+      component.instance().goToAndStop(70, true);
+      component.setProps({ title: 'unrelated' });
+
+      expect(animation.firstFrame + animation.currentFrame).to.equal(70);
+      expect(animation.isPaused).to.equal(true);
+      component.unmount();
+    });
+
+    it('keeps a stopped ref jump across an in-place reload', () => {
+      const component = mount(
+        <ReactLottie options={hoverOptions} isStopped />
+      );
+
+      component.instance().goToAndStop(12, true);
+      component.setProps({
+        options: {
+          ...hoverOptions,
+          rendererSettings: { preserveAspectRatio: 'xMidYMid meet' },
+        },
+      });
+      const animation = component.instance().anim;
+
+      expect(animation.currentFrame).to.equal(12);
+      expect(animation.isPaused).to.equal(true);
+      component.unmount();
+    });
+
+    it('still resets to the first frame when isStopped becomes true', () => {
+      const component = mount(
+        <ReactLottie options={hoverOptions} />
+      );
+      const animation = component.instance().anim;
+
+      component.instance().goToAndStop(20, true);
+      component.setProps({ isStopped: true });
+
+      expect(animation.currentFrame).to.equal(0);
+      expect(animation.isPaused).to.equal(true);
+      component.unmount();
+    });
+
+    it('resets a stopped ref jump when new animation data loads', () => {
+      const component = mount(
+        <ReactLottie options={hoverOptions} isStopped />
+      );
+
+      component.instance().goToAndStop(12, true);
+      component.setProps({
+        options: { ...hoverOptions, animationData: beatingHeart },
+      });
+      const animation = component.instance().anim;
+
+      expect(animation.currentFrame).to.equal(0);
+      expect(animation.isPaused).to.equal(true);
+      component.unmount();
+    });
+
     it('registers eventListeners on the animation, not on the DOM node', () => {
       let calls = 0;
       const component = mount(

@@ -203,6 +203,8 @@ export default class Lottie extends React.Component {
       this.props.eventListeners,
     );
 
+    let animationReloaded = false;
+    let reloadRestoresFrame = false;
     if (
       dataChanged
       || pathChanged
@@ -212,6 +214,7 @@ export default class Lottie extends React.Component {
       || rendererChanged
       || containerChanged
     ) {
+      animationReloaded = true;
       const currentFrame = this.anim ? this.anim.currentFrame : 0;
       const wasPaused = this.anim ? this.anim.isPaused : true;
       /* lottie-web cannot recolor a loaded animation and cannot move one to
@@ -253,6 +256,7 @@ export default class Lottie extends React.Component {
       /* Keep the frame and playback state so a theme or element change does
          not restart a paused or half-played animation. */
       if (reloadInPlace) {
+        reloadRestoresFrame = true;
         if (this.props.segments) this.anim.playSegments(this.props.segments, true);
         if (Number.isFinite(currentFrame)) this.anim.goToAndStop(currentFrame, true);
         if (!wasPaused) this.anim.play();
@@ -272,7 +276,8 @@ export default class Lottie extends React.Component {
        (#32, #43, #58). A newly loaded animation is left to its own `autoplay`
        setting unless one of the playback props overrides it below. */
     const segmentsChanged = !segmentsAreEqual(prevProps.segments, this.props.segments);
-    const playbackChanged = prevProps.isStopped !== this.props.isStopped
+    const stoppedChanged = prevProps.isStopped !== this.props.isStopped;
+    const playbackChanged = stoppedChanged
       || prevProps.isPaused !== this.props.isPaused
       || segmentsChanged;
 
@@ -294,7 +299,17 @@ export default class Lottie extends React.Component {
     }
 
     if (this.props.isStopped) {
-      this.stop();
+      /* `stop()` rewinds the playhead, so only apply it when the stopped state
+         is new, the range changed or a different animation was loaded. Calling
+         it on every update discarded a frame chosen with goToAndStop() through
+         a ref on the next unrelated render; an in-place reload already restored
+         that frame above. Otherwise re-assert the held state without moving
+         the playhead. */
+      if (stoppedChanged || segmentsChanged || (animationReloaded && !reloadRestoresFrame)) {
+        this.stop();
+      } else {
+        this.pause();
+      }
     } else if (this.props.isPaused) {
       this.pause();
     } else if (playbackChanged) {

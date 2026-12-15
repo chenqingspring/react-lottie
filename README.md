@@ -955,6 +955,11 @@ to frame 45, not to 45 frames counted from the start of the range. A value passe
 as a time in seconds (no `isFrame`) is a position along the active range
 instead. Both `goToAndStop` and `goToAndPlay` pause or start playback as their
 names say, so a jump through a ref holds the new frame until you call `play()`.
+While `isStopped` is set, a jump through a ref is kept across unrelated
+re-renders as long as the prop, the segment and the animation stay unchanged;
+loading different animation data or a new `path` resets it to the segment's
+first frame. `isStopped` still wins over a ref call to `play()` or
+`goToAndPlay()` on the next render, pausing at the frame it reached.
 
 ### props
 The `<Lottie />` Component supports the following props:
@@ -1007,6 +1012,11 @@ Stops the animation and resets it to the first frame of the current segment.
 For a reversed range that is `fromFrame` — the frame playback starts from — so
 it matches where `isPaused` leaves the playhead. Setting it back to `false`
 resumes playback. Unlike `isPaused`, this discards the current position.
+The reset happens when the prop becomes `true`, when the segment changes or
+when different animation data or a new `path` is loaded; an unrelated re-render
+or an in-place reload (such as changing `rendererSettings`) keeps the current
+frame, so a jump made with `goToAndStop()` through a ref while stopped is not
+lost.
 
 **isPaused** *optional* [default: `false`]
 

@@ -22,11 +22,9 @@ export default class LottieControlSegment extends React.Component {
     this.animRef = React.createRef();
   }
 
-  /* Show the playhead so pause/resume is visible: `isPaused` keeps the frame,
-     a new range restarts at its `fromFrame`. Polled rather than driven by the
-     animation's `enterFrame` event: `isStopped` re-runs `stop()` on every
-     update, which emits `enterFrame`, so a listener that calls setState would
-     feed a render loop. */
+  /* Show the playhead so pause/resume and range changes are visible. Polled
+     at a low rate rather than driven by `enterFrame` so displaying the frame
+     does not re-render the component on every animation frame. */
   componentDidMount() {
     this.frameTimer = setInterval(this.readFrame, 150);
   }
