@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.5.12](https://github.com/chenqingspring/react-lottie/compare/v2.5.11...v2.5.12) (2026-12-20)
+
+### Security
+
+* document that lottie-web compiles the expressions saved in an animation with `eval` when the file loads, and that both `options.animationData` and `options.path` reach that compiler: an animation from a source you do not control (user-uploaded JSON, a URL taken from user input, an unreviewed third-party export) can execute arbitrary JavaScript in the page's origin with access to the DOM, storage and the user's session. The README now tells callers to treat animation files like code, to disable expressions with `rendererSettings: { runExpressions: false }` inside `options` when the data cannot be fully trusted, and to keep a Content Security Policy without `'unsafe-eval'` unless every animation loaded is trusted; the existing expression-error advice no longer suggests relaxing CSP for animations you did not write ([eb7043f](https://github.com/chenqingspring/react-lottie/commit/eb7043f944133330ffef2cce7b84ad4b31484472))
+
+### CI
+
+* declare `permissions: contents: read` at the workflow level so the default branch token cannot push or create releases if a dependency or install script is compromised ([396b21c](https://github.com/chenqingspring/react-lottie/commit/396b21c59e499501bc0ff8cb71168165cd10304f))
+
+### Documentation
+
+* add a README-contract test pinning the untrusted-animation warning and the `runExpressions: false` opt-out, and a component test proving the opt-out skips `eval` while the default still evaluates expressions
+
 ### [2.5.11](https://github.com/chenqingspring/react-lottie/compare/v2.5.10...v2.5.11) (2026-12-15)
 
 
