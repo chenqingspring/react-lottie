@@ -1,5 +1,10 @@
 name: CI
 
+# The jobs only read the repository; keep the default branch token read-only so
+# a compromised dependency or install script cannot push or create releases.
+permissions:
+  contents: read
+
 on:
   push:
     branches:
