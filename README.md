@@ -250,6 +250,42 @@ function RemoteAnimation() {
 See [Loading animation data without bloating the bundle](#loading-animation-data-without-bloating-the-bundle)
 for the bundle-size trade-offs between these approaches.
 
+### Untrusted animations can execute JavaScript
+
+A Lottie file is not inert data. lottie-web compiles the expressions saved in
+an animation into JavaScript with `eval` when the file loads, and runs the
+result in your page's origin. Both `options.animationData` and `options.path`
+reach that compiler — lottie-web fetches `path` itself — so an animation from a
+source you do not control can read your app's DOM and storage and act with the
+user's session. That includes user-uploaded JSON, URLs taken from user input,
+and third-party exports you have not reviewed.
+
+Treat animation files like code, and do not pass untrusted data to either
+option. If you must load animations you cannot fully trust, disable expressions
+when loading them by setting `rendererSettings.runExpressions: false` inside
+`options`; lottie-web then skips expression compilation and renders the
+layer's static value, while the rest of the animation plays normally:
+
+```jsx
+const defaultOptions = {
+  animationData,
+  loop: true,
+  autoplay: true,
+  rendererSettings: { runExpressions: false },
+};
+
+<Lottie options={defaultOptions} height={300} width={300} />
+```
+
+- A Content Security Policy without `'unsafe-eval'` blocks expression
+  compilation in the browser as a second line of defence. Only allow
+  `'unsafe-eval'` when every animation your page loads is trusted.
+- Aliasing `lottie-web` to a light build also removes the expression engine
+  (see [Shrinking the lottie-web bundle](#shrinking-the-lottie-web-bundle)).
+- Fetch remote JSON yourself and validate it before passing it as
+  `animationData` when you need request headers or a trust check; do not hand
+  `options.path` a user-controlled URL.
+
 ### Loading animation data without bloating the bundle
 
 A static import like `import animationData from './pinjump.json'` (the example
@@ -393,9 +429,10 @@ Fixes, in order of preference:
   (**Animation → Keyframe Assistant → Convert Expression to Keyframes**), then
   export again. The animation keeps looking the same without runtime
   evaluation.
-- Keep the expression only if it is plain JavaScript, and make sure a Content
-  Security Policy is not blocking `eval` (it needs `'unsafe-eval'`). Otherwise
-  move that behaviour out of the animation.
+- Keep the expression only if you trust the animation and it is plain
+  JavaScript; the page's Content Security Policy must then allow `eval`
+  (`'unsafe-eval'`). Never relax it for an animation you did not write (see
+  [Untrusted animations can execute JavaScript](#untrusted-animations-can-execute-javascript)).
 - If the expression is not needed for playback, alias `lottie-web` to one of
   the [light builds](#shrinking-the-lottie-web-bundle): they have no expression
   engine and skip expressions instead of throwing. They skip the effect's

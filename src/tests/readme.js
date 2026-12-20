@@ -87,6 +87,16 @@ describe('README', () => {
     expect(readme).to.contain('Convert Expression to Keyframes');
   });
 
+  // lottie-web compiles animation expressions with `eval` at load time, and
+  // both `animationData` and `path` reach that compiler. Keep the trust
+  // boundary warning and the working opt-out documented.
+  it('warns that untrusted animations can execute JavaScript and how to disable expressions', () => {
+    expect(readme).to.contain('### Untrusted animations can execute JavaScript');
+    expect(readme).to.contain('runExpressions: false');
+    expect(readme).to.contain("without `'unsafe-eval'`");
+    expect(readme).to.contain('`options.path` a user-controlled URL');
+  });
+
   // Issue #79: importing react-lottie pulls in the full lottie-web build, which
   // is large because it contains every renderer and the expression engine.
   it('documents how to shrink the lottie-web bundle', () => {

@@ -193,6 +193,54 @@ describe('react-lottie', () => {
         expect(component.instance().anim).to.equal(first);
         component.unmount();
       });
+
+      // lottie-web compiles animation expressions with `eval` when the file
+      // loads. The README tells callers who load untrusted JSON to turn that
+      // off with rendererSettings.runExpressions: false; keep the opt-out
+      // working through react-lottie (the enabled mount proves the expression
+      // would otherwise run in this harness).
+      it('skips expression evaluation when runExpressions is false', () => {
+        const animatedData = {
+          ...pinjump,
+          layers: pinjump.layers.map((layer, index) => (index === 0
+            ? {
+              ...layer,
+              ks: {
+                ...layer.ks,
+                o: {
+                  a: 0,
+                  k: 100,
+                  x: 'globalThis.__reactLottieExpressionRan = true; $bm_rt = 100',
+                },
+              },
+            }
+            : layer)),
+        };
+        const { loop, autoplay, rendererSettings } = defaultOptions;
+        delete globalThis.__reactLottieExpressionRan;
+
+        const enabled = mount(
+          <ReactLottie
+            options={{ loop, autoplay, animationData: animatedData, rendererSettings }}
+          />
+        );
+        expect(globalThis.__reactLottieExpressionRan).to.equal(true);
+        enabled.unmount();
+
+        delete globalThis.__reactLottieExpressionRan;
+        const disabled = mount(
+          <ReactLottie
+            options={{
+              loop,
+              autoplay,
+              animationData: animatedData,
+              rendererSettings: { runExpressions: false },
+            }}
+          />
+        );
+        expect(globalThis.__reactLottieExpressionRan).to.equal(undefined);
+        disabled.unmount();
+      });
     });
 
     describe('colorFilters', () => {
